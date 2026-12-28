@@ -680,7 +680,10 @@
               <span style="font-size:11px; color:var(--muted);">${r.bar_time}</span>
             </div>
           </td>
-          <td class="mono"><b>${cs}${r.price ?? '—'}</b></td>
+          <td class="mono">
+            <b>${cs}${r.price ?? '—'}</b>
+            ${r.category === "PULLBACK_WATCH" && r.trigger_price ? `<div style="font-size:11px; color:var(--amber);">Trig: ${cs}${r.trigger_price} (+${r.dist_to_trigger_pct}%)</div>` : ''}
+          </td>
           <td class="mono">
             <div class="trade-box">
               <span><b>${cs}${r.stop_lod ?? '—'}</b> ${stopDot}</span>
@@ -732,6 +735,7 @@
             <div class="m-kv">
               <span>Kurs (${r.currency})</span>
               <b>${cs}${r.price ?? '—'}</b>
+              ${r.category === "PULLBACK_WATCH" && r.trigger_price ? `<div style="font-size:11px; color:var(--amber);">Trigger ab ${cs}${r.trigger_price} (+${r.dist_to_trigger_pct}%)</div>` : ''}
             </div>
             <div class="m-kv">
               <span>LoD-Stop (% | ADR)</span>
