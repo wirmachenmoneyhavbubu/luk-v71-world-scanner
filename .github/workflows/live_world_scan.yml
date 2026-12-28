@@ -1,0 +1,58 @@
+name: Luk v7.1 Auto Cloud-Scan (WORLD Ex-US)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'world_engine.py'
+      - 'generate_world_cloud_scan.py'
+      - '.github/workflows/live_world_scan.yml'
+  schedule:
+    # Alle 15 Min. rund um die Welt-Handelszeiten (Asien 01:00 UTC -> Europa 08:00 UTC -> Kanada/Brasilien bis 21:45 UTC, Mo-Fr)
+    - cron: '*/15 1-21 * * 1-5'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "luk-world-cloud-scan"
+  cancel-in-progress: false
+
+jobs:
+  scan-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Luk v7.1 World Ex-US Market Scan
+        run: python generate_world_cloud_scan.py
+
+      - name: Commit updated latest_scan.json
+        run: |
+          git config user.name "luk-world-scanner-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add static/latest_scan.json
+          git diff --staged --quiet || git commit -m "Auto-Update World Ex-US Scan [skip ci]"
+          git push
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./static
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

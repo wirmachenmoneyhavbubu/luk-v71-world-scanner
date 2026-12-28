@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Luk Welt" />
+  <meta name="theme-color" content="#091018" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Luk v7.1 – WELT-SCANNER (Ex-USA: Europa, Asien, Kanada)</title>
+  <style>
+    :root {
+      --bg: #091018;
+      --panel: #111b29;
+      --panel-2: #172538;
+      --border: #243752;
+      --text: #e6f0fa;
+      --muted: #8ca4c2;
+      --lime: #00e676;
+      --teal: #1de9b6;
+      --aqua: #29b6f6;
+      --amber: #ffb300;
+      --red: #ff5252;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 60px;
+    }
+    header {
+      background: linear-gradient(180deg, #102136 0%, #0a1422 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #29b6f6, #1de9b6);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #05131f; font-size: 20px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+
+    .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    button, .switch-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    button:hover, .switch-btn:hover { border-color: #3f5e8a; background: #1e314a; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0288d1, #00bfa5);
+      border: none;
+      color: #fff;
+      padding: 9px 18px;
+      font-size: 13.5px;
+      box-shadow: 0 4px 14px rgba(2, 136, 209, 0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .container { max-width: 1640px; margin: 0 auto; padding: 18px 22px; }
+
+    .regime-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .regime-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .regime-card .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    .regime-card .val { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+    }
+    .pill-green { background: rgba(0, 230, 118, 0.14); color: var(--lime); border: 1px solid rgba(0, 230, 118, 0.35); }
+    .pill-teal  { background: rgba(29, 233, 182, 0.14); color: var(--teal); border: 1px solid rgba(29, 233, 182, 0.35); }
+    .pill-aqua  { background: rgba(41, 182, 246, 0.15); color: var(--aqua); border: 1px solid rgba(41, 182, 246, 0.38); }
+    .pill-amber { background: rgba(255, 179, 0, 0.15); color: var(--amber); border: 1px solid rgba(255, 179, 0, 0.35); }
+    .pill-red   { background: rgba(255, 82, 82, 0.15); color: var(--red); border: 1px solid rgba(255, 82, 82, 0.35); }
+    .pill-gray  { background: rgba(140, 164, 194, 0.13); color: var(--muted); border: 1px solid rgba(140, 164, 194, 0.25); }
+
+    .controls-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .controls-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .chip-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: #0c1420; color: var(--muted); cursor: pointer;
+      user-select: none;
+    }
+    .chip.active {
+      background: rgba(41, 182, 246, 0.2);
+      color: #fff;
+      border-color: var(--aqua);
+    }
+    .reg-chip.active {
+      background: rgba(29, 233, 182, 0.18);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    .quick-inputs { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+    .field-inline { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+    input[type="number"], input[type="text"], select {
+      background: #0b121d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+    input[type="number"] { width: 82px; }
+
+    .tabs-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-tab {
+      padding: 8px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .cat-tab.active { background: var(--panel-2); color: #fff; border-color: var(--aqua); }
+    .cat-count { background: rgba(255,255,255,0.08); padding: 1px 7px; border-radius: 99px; font-size: 11px; }
+
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead th {
+      background: #0d1624;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    thead th:hover { color: #fff; }
+    tbody tr { border-bottom: 1px solid rgba(36, 55, 82, 0.55); }
+    tbody tr:hover { background: rgba(41, 182, 246, 0.06); }
+    tbody tr.row-aplus { background: rgba(0, 230, 118, 0.07); }
+    tbody tr.row-buy   { background: rgba(29, 233, 182, 0.05); }
+    td { padding: 10px 12px; white-space: nowrap; vertical-align: middle; }
+
+    .sym-cell { display: flex; flex-direction: column; gap: 2px; }
+    .sym-ticker { font-weight: 800; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .sym-sub { font-size: 11.5px; color: var(--muted); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    .trade-box { display: flex; flex-direction: column; gap: 2px; }
+    .mono { font-family: "JetBrains Mono", Consolas, monospace; }
+    .tv-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #1a2c42; color: #38bdf8; border: 1px solid #2d4a6e;
+      padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 12px;
+    }
+    .tv-link:hover { background: #0284c7; color: #fff; }
+    .empty-state { text-align: center; padding: 44px 20px; color: var(--muted); }
+    .empty-state h3 { color: var(--text); margin-bottom: 6px; font-size: 16px; }
+
+    /* Smartphone Cards */
+    .mobile-cards { display: none; flex-direction: column; gap: 10px; }
+    .m-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .m-card.row-aplus { border-color: rgba(0, 230, 118, 0.55); }
+    .m-card.row-buy   { border-color: rgba(29, 233, 182, 0.45); }
+    .m-sym { font-size: 16.5px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .m-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: #0b1320; border: 1px solid rgba(36, 55, 82, 0.8);
+      border-radius: 9px; padding: 10px; font-size: 12.5px;
+    }
+    .m-kv { display: flex; flex-direction: column; gap: 1px; }
+    .m-kv span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+    .m-kv b { font-size: 13.5px; }
+
+    @media (max-width: 820px) {
+      header { padding: 12px 14px; position: static; }
+      .brand h1 { font-size: 15.5px; }
+      .top-actions { width: 100%; }
+      .btn-primary { width: 100%; justify-content: center; padding: 12px; font-size: 14px; }
+      .container { padding: 11px; }
+      .table-wrap { display: none; }
+      .mobile-cards { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">🌍</div>
+    <div>
+      <h1>Luk v7.1 – WELT-SCANNER (Ex-USA • 24 Länder)</h1>
+      <p id="scanStatusLine">Europa, Japan, Hongkong, Taiwan, Korea, Australien, Indien, Kanada &amp; LatAm (Währungsbereinigt in USD)</p>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <a class="switch-btn" id="usSwitchLink" href="https://wirmachenmoneyhavbubu.github.io/luk-v71-scanner/">🇺🇸 Zum US-Scanner wechseln</a>
+    <button onclick="exportTradingViewWatchlist()">📥 TV-Watchlist (.txt)</button>
+    <button class="btn-primary" id="btnScanNow" onclick="runScan(false)">🌍 JETZT WELTMARKT (EX-USA) SCANNEN</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Welt-Ampel -->
+  <div class="regime-bar">
+    <div class="regime-card">
+      <span class="lbl">Welt-Benchmark Ex-USA (<span id="lblBench">VXUS</span>)</span>
+      <div class="val" id="valBench">—</div>
+    </div>
+    <div class="regime-card">
+      <span class="lbl">Europa/Asien (<span id="lblIwm">EFA</span>) &amp; Emerging (<span id="lblSec">EEM</span>)</span>
+      <div class="val" id="valBreadthSec">—</div>
+    </div>
+    <div class="regime-card">
+      <span class="lbl">Aktive Börsen-Zeitzonen</span>
+      <div class="val" id="valUniverse">—</div>
+    </div>
+    <div class="regime-card">
+      <span class="lbl">Weltweite Einstiege / Pullbacks</span>
+      <div class="val" id="valSummaryHits">—</div>
+    </div>
+  </div>
+
+  <!-- Regionen, Zeitrahmen & Filter -->
+  <div class="controls-box">
+    <div class="controls-row">
+      <div class="chip-group">
+        <span style="font-size:12px; color:var(--muted); font-weight:700;">REGION:</span>
+        <div class="chip reg-chip active" data-reg="ALL" onclick="setRegion('ALL', this)">🌍 Ganze Welt (Ex-USA)</div>
+        <div class="chip reg-chip" data-reg="EUROPE" onclick="setRegion('EUROPE', this)">🇪🇺 Europa (DE/UK/FR/CH/SE...)</div>
+        <div class="chip reg-chip" data-reg="ASIA_PAC" onclick="setRegion('ASIA_PAC', this)">🌏 Asien &amp; Pazifik (JP/TW/KR/HK/AU/IN)</div>
+        <div class="chip reg-chip" data-reg="AMERICAS_EX_US" onclick="setRegion('AMERICAS_EX_US', this)">🇨🇦 Kanada &amp; LatAm</div>
+      </div>
+
+      <div class="chip-group">
+        <span style="font-size:12px; color:var(--muted); font-weight:700;">TF:</span>
+        <div class="chip tf-chip active" data-tf="1d" onclick="toggleTf(this)">1D</div>
+        <div class="chip tf-chip active" data-tf="1h" onclick="toggleTf(this)">1H</div>
+        <div class="chip tf-chip active" data-tf="15m" onclick="toggleTf(this)">15m</div>
+      </div>
+    </div>
+
+    <div class="controls-row" style="border-top:1px solid rgba(36,55,82,0.6); padding-top:10px;">
+      <div class="quick-inputs">
+        <div class="field-inline">
+          <span>Konto ($ USD):</span>
+          <input type="number" id="accountSize" value="50000" step="1000" />
+        </div>
+        <div class="field-inline">
+          <span>Risiko (%):</span>
+          <input type="number" id="riskPct" value="0.3" step="0.05" style="width:66px;" />
+        </div>
+        <div class="field-inline">
+          <span style="color:var(--lime); font-weight:700;">Min. ADR%:</span>
+          <input type="number" id="minAdrPct" value="4.5" step="0.5" style="width:66px; border-color:rgba(0,230,118,0.45);" />
+        </div>
+        <div class="field-inline">
+          <span>Min. $Vol (Mio. USD):</span>
+          <input type="number" id="minDolVolM" value="20" step="5" style="width:68px;" />
+        </div>
+        <div class="field-inline">
+          <span>Max Stop (x ADR):</span>
+          <input type="number" id="maxStopAdr" value="1.0" step="0.1" style="width:64px;" />
+        </div>
+        <div class="field-inline">
+          <span>Max Stop (%):</span>
+          <input type="number" id="maxStopPct" value="8.0" step="0.5" style="width:64px;" />
+        </div>
+        <div class="field-inline">
+          <span>Min. RS:</span>
+          <input type="number" id="minRs" value="60" step="5" style="width:62px;" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ergebnis-Tabs -->
+  <div class="tabs-row">
+    <div class="cat-tabs">
+      <div class="cat-tab active" data-cat="ACTIONABLE" onclick="setCategory('ACTIONABLE', this)">
+        🎯 Alle Einstiege &amp; Pullback-Fokus <span class="cat-count" id="cntActionable">0</span>
+      </div>
+      <div class="cat-tab" data-cat="BUY_NOW" onclick="setCategory('BUY_NOW', this)">
+        🟢 KAUF JETZT (A+ / Setup A / B) <span class="cat-count" id="cntBuyNow">0</span>
+      </div>
+      <div class="cat-tab" data-cat="RECENT_WIDE" onclick="setCategory('RECENT_WIDE', this)">
+        ⚡ Frische Signale &amp; Timing <span class="cat-count" id="cntRecentWide">0</span>
+      </div>
+      <div class="cat-tab" data-cat="PULLBACK_WATCH" onclick="setCategory('PULLBACK_WATCH', this)">
+        👀 In Pullback-Zone <span class="cat-count" id="cntPullback">0</span>
+      </div>
+      <div class="cat-tab" data-cat="ALL" onclick="setCategory('ALL', this)">
+        📋 Alle Welt-Leader <span class="cat-count" id="cntAll">0</span>
+      </div>
+    </div>
+    <input type="text" id="searchFilter" placeholder="🔍 Land, Firma, Ticker filtern..." oninput="renderTable()" style="width:230px;" />
+  </div>
+
+  <!-- PC Tabelle -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('timeframe')">TF</th>
+          <th onclick="sortBy('country')">Land / Börse</th>
+          <th onclick="sortBy('symbol')">Aktie &amp; Unternehmen</th>
+          <th onclick="sortBy('priority')">Luk v7.1 Signal</th>
+          <th onclick="sortBy('price')">Kurs (Lokal)</th>
+          <th onclick="sortBy('stop_adr')">LoD-Stop (% | x ADR)</th>
+          <th onclick="sortBy('pos_pct_account')">Pos-Größe (USD-bereinigt)</th>
+          <th>Ziele (+3R | +5R)</th>
+          <th onclick="sortBy('adr_pct')">ADR%</th>
+          <th onclick="sortBy('rs_score')">RS</th>
+          <th onclick="sortBy('perf_3m')">3M | 6M Perf</th>
+          <th onclick="sortBy('dist_avwap_pct')">AVWAP &amp; Konfluenz</th>
+          <th onclick="sortBy('bt_net_r')">Backtest</th>
+          <th>Chart</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody">
+        <tr><td colspan="14"><div class="empty-state"><h3>Lade Weltmarkt-Scan (24 Länder Ex-USA)...</h3></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Smartphone App-Cards -->
+  <div class="mobile-cards" id="mobileCardsWrap"></div>
+</div>
+
+<script>
+  const IS_CLOUD_PAGES = window.location.hostname.endsWith("github.io");
+  if (!IS_CLOUD_PAGES) {
+    document.getElementById("usSwitchLink").href = `http://${window.location.hostname}:8765`;
+  }
+
+  let allResults = [];
+  let lastMeta = null;
+  let activeRegion = "ALL";
+  let activeCategory = "ACTIONABLE";
+  let sortField = "quality_score";
+  let sortAsc = false;
+
+  function setRegion(reg, el) {
+    activeRegion = reg;
+    document.querySelectorAll(".reg-chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    if (IS_CLOUD_PAGES || allResults.length) {
+      refreshCountsAndRender();
+    }
+  }
+
+  function toggleTf(el) {
+    el.classList.toggle("active");
+    if (!document.querySelectorAll(".tf-chip.active").length) el.classList.add("active");
+    if (allResults.length) refreshCountsAndRender();
+  }
+
+  function getSelectedTimeframes() {
+    return Array.from(document.querySelectorAll(".tf-chip.active")).map(el => el.dataset.tf);
+  }
+
+  function saveLocalPrefs() {
+    try {
+      localStorage.setItem("luk_world_prefs", JSON.stringify({
+        account_size: document.getElementById("accountSize").value,
+        risk_pct: document.getElementById("riskPct").value,
+        min_adr_pct: document.getElementById("minAdrPct").value,
+        min_dol_vol_m: document.getElementById("minDolVolM").value,
+        max_stop_adr: document.getElementById("maxStopAdr").value,
+        max_stop_pct: document.getElementById("maxStopPct").value
+      }));
+    } catch (e) {}
+  }
+
+  function recomputeWorldRow(rawRow) {
+    const r = Object.assign({}, rawRow);
+    const accUsd = parseFloat(document.getElementById("accountSize").value) || 50000;
+    const riskPct = parseFloat(document.getElementById("riskPct").value) || 0.3;
+    const maxStopAdr = parseFloat(document.getElementById("maxStopAdr").value) || 1.0;
+    const maxStopPct = parseFloat(document.getElementById("maxStopPct").value) || 8.0;
+
+    const fx = r.fx_to_usd || 1.0;
+    const entry = r.entry_price || r.price || 0;
+    const stop = r.stop_lod || 0;
+    if (entry > stop && stop > 0) {
+      const riskPerShareUsd = Math.max(entry - stop, 1e-4) * fx;
+      const riskUsd = accUsd * (riskPct / 100.0);
+      r.shares = Math.floor(riskUsd / riskPerShareUsd);
+      r.pos_value_usd = Math.round(r.shares * entry * fx);
+      r.pos_pct_account = Math.round((r.pos_value_usd / accUsd) * 1000) / 10;
+    }
+
+    // Dynamische Neubewertung WIDE_STOP <-> BUY_NOW je nach Max-Stop-Einstellung
+    if (["BUY_APLUS", "BUY_SETUP_A", "BUY_SETUP_B"].includes(r.category)) {
+      if ((r.stop_adr != null && r.stop_adr > maxStopAdr) || (r.stop_pct != null && r.stop_pct > maxStopPct)) {
+        r.category = "WIDE_STOP";
+        r.badge = "TRIGGER DA – Stop > Max ADR (Intraday timen!)";
+        r.priority = 75;
+      }
+    } else if (rawRow.category === "WIDE_STOP") {
+      if ((r.stop_adr == null || r.stop_adr <= maxStopAdr) && (r.stop_pct == null || r.stop_pct <= maxStopPct)) {
+        r.category = r.confluence_3way ? "BUY_APLUS" : "BUY_SETUP_A";
+        r.badge = r.confluence_3way ? "KAUF A+ (3-Way Confluence)" : "KAUF SETUP A (9 + AVWAP Reclaim)";
+        r.priority = r.confluence_3way ? 100 : 90;
+      }
+    }
+    return r;
+  }
+
+  function getActiveRows() {
+    const tfs = new Set(getSelectedTimeframes());
+    const minAdr = isNaN(parseFloat(document.getElementById("minAdrPct").value)) ? 4.5 : parseFloat(document.getElementById("minAdrPct").value);
+    const minVol = parseFloat(document.getElementById("minDolVolM").value) || 0;
+    const minRs  = parseFloat(document.getElementById("minRs").value) || 0;
+
+    return allResults
+      .filter(r => {
+        if (!tfs.has(r.tf_raw)) return false;
+        if (activeRegion !== "ALL" && r.region !== activeRegion) return false;
+        if ((r.adr_pct ?? 0) < minAdr) return false;
+        if ((r.dol_vol_m ?? 0) < minVol) return false;
+        if ((r.rs_score ?? 0) < minRs && r.category !== "SHORT_NOW") return false;
+        return true;
+      })
+      .map(recomputeWorldRow);
+  }
+
+  function refreshCountsAndRender() {
+    saveLocalPrefs();
+    const active = getActiveRows();
+    const counts = {
+      buy_now: active.filter(r => ["BUY_APLUS","BUY_SETUP_A","BUY_SETUP_B"].includes(r.category)).length,
+      aplus: active.filter(r => r.category === "BUY_APLUS").length,
+      wide_stop: active.filter(r => r.category === "WIDE_STOP").length,
+      recent_buy: active.filter(r => r.category === "RECENT_BUY").length,
+      pullback_watch: active.filter(r => r.category === "PULLBACK_WATCH").length
+    };
+    if (lastMeta) updateHeader(Object.assign({}, lastMeta, { counts }), active.length);
+    renderTable();
+  }
+
+  async function runScan() {
+    const btn = document.getElementById("btnScanNow");
+    const statusLine = document.getElementById("scanStatusLine");
+    saveLocalPrefs();
+
+    if (IS_CLOUD_PAGES) {
+      btn.disabled = true;
+      btn.textContent = "⏳ Lade neuesten Welt-Cloud-Scan...";
+      try {
+        const resp = await fetch("./latest_scan.json?t=" + Date.now());
+        if (!resp.ok) throw new Error("Welt-Scan wird gerade erstmalig generiert (bitte in 60 Sek. neu laden)");
+        const data = await resp.json();
+        allResults = data.results || [];
+        lastMeta = data;
+        refreshCountsAndRender();
+        statusLine.innerHTML = `☁️ Welt-Cloud-Stand: <b>${data.utc_time}</b> • Scannt alle 15 Min. rund um den Globus (Asien → Europa → Kanada) • <a href="https://github.com/wirmachenmoneyhavbubu/luk-v71-world-scanner/actions/workflows/live_world_scan.yml" target="_blank" style="color:var(--aqua);">Manuellen Sofort-Scan starten ↗</a>`;
+      } catch (err) {
+        statusLine.textContent = "⏳ " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 NEUESTEN WELT-SCAN LADEN";
+      }
+      return;
+    }
+
+    btn.disabled = true;
+    let sec = 0;
+    btn.textContent = "⏳ Scanne 24 Länder... (0s)";
+    const tick = setInterval(() => {
+      sec++;
+      btn.textContent = `⏳ Scanne 24 Länder... (${sec}s / ca. 18s)`;
+    }, 1000);
+
+    try {
+      const resp = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          timeframes: getSelectedTimeframes(),
+          region_filter: "ALL",
+          account_size: parseFloat(document.getElementById("accountSize").value) || 50000,
+          risk_pct: parseFloat(document.getElementById("riskPct").value) || 0.3,
+          min_adr_pct: parseFloat(document.getElementById("minAdrPct").value) || 4.0,
+          min_dol_vol_m: parseFloat(document.getElementById("minDolVolM").value) || 15,
+          max_stop_adr: parseFloat(document.getElementById("maxStopAdr").value) || 1.0,
+          max_stop_pct: parseFloat(document.getElementById("maxStopPct").value) || 8.0,
+          min_rs: parseFloat(document.getElementById("minRs").value) || 60
+        })
+      });
+      if (!resp.ok) throw new Error("Welt-Scan fehlgeschlagen");
+      const data = await resp.json();
+      allResults = data.results || [];
+      lastMeta = data;
+      refreshCountsAndRender();
+      statusLine.textContent = `Letzter Welt-Scan: ${data.timestamp} (${data.utc_time}) • Dauer: ${data.elapsed_sec}s • ${data.universe_stats.total_liquid_world} liquide Welt-Aktien → ${data.universe_stats.deep_scanned} High-ADR Leader geprüft`;
+    } catch (err) {
+      statusLine.textContent = "❌ " + err.message;
+    } finally {
+      clearInterval(tick);
+      btn.disabled = false;
+      btn.textContent = "🌍 JETZT WELTMARKT (EX-USA) SCANNEN";
+    }
+  }
+
+  function updateHeader(data, totalFiltered) {
+    const m = data.market_regime;
+    const b9 = m.bench_above_9 ? "9↑" : "9↓";
+    const b21 = m.bench_above_21 ? "21↑" : "21↓";
+    const b50 = m.bench_above_50 ? "50↑" : "50↓";
+    const mktPill = m.mkt_filter_ok
+      ? `<span class="pill pill-green">Longs Aktiv 🟢</span>`
+      : `<span class="pill pill-red">Blockiert 🔴</span>`;
+    document.getElementById("valBench").innerHTML = `$${m.bench_close} <span class="mono" style="font-size:12px; color:var(--muted);">(${b9} ${b21} ${b50})</span> ${mktPill}`;
+
+    const efaPill = m.iwm_above_50 ? `<span class="pill pill-green">EFA &gt;50 🟢</span>` : `<span class="pill pill-amber">EFA &lt;50 🟡</span>`;
+    const eemPill = m.sec_above_50 ? `<span class="pill pill-green">EEM &gt;50 🟢</span>` : `<span class="pill pill-amber">EEM &lt;50 🟡</span>`;
+    document.getElementById("valBreadthSec").innerHTML = `${efaPill} ${eemPill}`;
+
+    const regMap = { "ASIA_PAC": "🌏 Asien offen", "EUROPE": "🇪🇺 Europa offen", "AMERICAS_EX_US": "🇨🇦 Kanada/LatAm offen" };
+    const openBadges = (data.open_regions || []).map(r => `<span class="pill pill-green">${regMap[r] || r}</span>`).join(" ");
+    document.getElementById("valUniverse").innerHTML = openBadges || `<span class="pill pill-gray">Börsen geschlossen (Letzte Kerzen)</span>`;
+
+    const c = data.counts;
+    document.getElementById("valSummaryHits").innerHTML = `
+      <span class="pill pill-green">${c.buy_now} Kauf JETZT (${c.aplus} A+)</span>
+      <span class="pill pill-aqua">${c.recent_buy + c.wide_stop} Frisch/Timing</span>
+      <span class="pill pill-amber">${c.pullback_watch} Pullback-Zone</span>
+    `;
+
+    const active = getActiveRows();
+    document.getElementById("cntActionable").textContent = active.filter(r => ["BUY_APLUS","BUY_SETUP_A","BUY_SETUP_B","WIDE_STOP","RECENT_BUY","PULLBACK_WATCH"].includes(r.category)).length;
+    document.getElementById("cntBuyNow").textContent = c.buy_now;
+    document.getElementById("cntRecentWide").textContent = c.recent_buy + c.wide_stop;
+    document.getElementById("cntPullback").textContent = c.pullback_watch;
+    document.getElementById("cntAll").textContent = totalFiltered ?? active.length;
+  }
+
+  function setCategory(cat, el) {
+    activeCategory = cat;
+    document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    renderTable();
+  }
+
+  function sortBy(field) {
+    if (sortField === field) sortAsc = !sortAsc;
+    else { sortField = field; sortAsc = (field === "stop_adr" || field === "symbol" || field === "country"); }
+    renderTable();
+  }
+
+  function getFilteredRows() {
+    const q = document.getElementById("searchFilter").value.trim().toUpperCase();
+    return getActiveRows().filter(r => {
+      if (q) {
+        const hay = `${r.symbol} ${r.company_name} ${r.country} ${r.exchange} ${r.sector} ${r.industry}`.toUpperCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (activeCategory === "ACTIONABLE") return ["BUY_APLUS","BUY_SETUP_A","BUY_SETUP_B","WIDE_STOP","RECENT_BUY","PULLBACK_WATCH"].includes(r.category);
+      if (activeCategory === "BUY_NOW") return ["BUY_APLUS","BUY_SETUP_A","BUY_SETUP_B"].includes(r.category);
+      if (activeCategory === "RECENT_WIDE") return ["WIDE_STOP","RECENT_BUY"].includes(r.category);
+      if (activeCategory === "PULLBACK_WATCH") return r.category === "PULLBACK_WATCH";
+      return true;
+    }).sort((a, b) => {
+      const va = a[sortField] ?? -999999;
+      const vb = b[sortField] ?? -999999;
+      if (typeof va === "string") return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+      return sortAsc ? (va - vb) : (vb - va);
+    });
+  }
+
+  function badgeHtml(r) {
+    let cls = "pill-gray";
+    if (r.category === "BUY_APLUS") cls = "pill-green";
+    else if (r.category === "BUY_SETUP_A") cls = "pill-teal";
+    else if (r.category === "BUY_SETUP_B") cls = "pill-aqua";
+    else if (r.category === "WIDE_STOP") cls = "pill-amber";
+    else if (r.category === "RECENT_BUY") cls = "pill-aqua";
+    else if (r.category === "PULLBACK_WATCH") cls = "pill-amber";
+    else if (r.category === "SHORT_NOW") cls = "pill-red";
+    return `<span class="pill ${cls}">${r.badge}</span>`;
+  }
+
+  function tvIntervalParam(tfRaw) {
+    return tfRaw === "1d" ? "D" : (tfRaw === "1h" ? "60" : (tfRaw === "15m" ? "15" : "5"));
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("resultsBody");
+    const cards = document.getElementById("mobileCardsWrap");
+    const rows = getFilteredRows();
+
+    if (!rows.length) {
+      const empty = `<div class="empty-state"><h3>Keine Treffer mit diesen Filtern</h3><p>Wähle oben eine andere Region, einen anderen Tab oder senke Min. ADR% / Min. $Vol.</p></div>`;
+      tbody.innerHTML = `<tr><td colspan="14">${empty}</td></tr>`;
+      cards.innerHTML = `<div class="m-card">${empty}</div>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const rowCls = r.category === "BUY_APLUS" ? "row-aplus" : (["BUY_SETUP_A","BUY_SETUP_B"].includes(r.category) ? "row-buy" : "");
+      const stopDot = r.stop_adr == null ? "" : (r.stop_adr <= 0.65 ? "🟢" : (r.stop_adr <= 1.0 ? "🟡" : "🔴"));
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(r.tv_symbol)}&interval=${tvIntervalParam(r.tf_raw)}`;
+      const cs = r.ccy_sym || "";
+      const btTxt = r.bt_trades > 0 ? `${r.bt_trades}T | ${r.bt_winrate}% | ${r.bt_net_r >= 0 ? '+' : ''}${r.bt_net_r}R` : "0 Tr";
+
+      return `
+        <tr class="${rowCls}">
+          <td><span class="pill pill-gray mono">${r.timeframe}</span></td>
+          <td>
+            <div class="trade-box">
+              <b>${r.country_flag}</b>
+              <span style="font-size:11px; color:var(--muted);">${r.exchange} • ${r.currency}</span>
+            </div>
+          </td>
+          <td>
+            <div class="sym-cell">
+              <div class="sym-ticker">${r.symbol} <span style="font-size:11px; color:var(--muted); font-weight:500;">$${r.dol_vol_m ?? '—'}M USD/T</span></div>
+              <div class="sym-sub" title="${r.company_name} (${r.industry})">${r.company_name}</div>
+            </div>
+          </td>
+          <td>
+            <div class="trade-box">
+              <div>${badgeHtml(r)}</div>
+              <span style="font-size:11px; color:var(--muted);">${r.bar_time}</span>
+            </div>
+          </td>
+          <td class="mono"><b>${cs}${r.price ?? '—'}</b></td>
+          <td class="mono">
+            <div class="trade-box">
+              <span><b>${cs}${r.stop_lod ?? '—'}</b> ${stopDot}</span>
+              <span style="font-size:11px; color:var(--muted);">${r.stop_pct ?? '—'}% | <b>${r.stop_adr ?? '—'}x</b> ADR</span>
+            </div>
+          </td>
+          <td class="mono">
+            <div class="trade-box">
+              <span><b>${r.shares} Stk.</b> (~$${(r.pos_value_usd || 0).toLocaleString()} USD)</span>
+              <span style="font-size:11px; color:var(--muted);">${r.pos_pct_account ?? '—'}% vom Konto</span>
+            </div>
+          </td>
+          <td class="mono">
+            <div class="trade-box">
+              <span style="color:var(--teal);">3R: ${cs}${r.target_3r ?? '—'}</span>
+              <span style="color:var(--lime);">5R: ${cs}${r.target_5r ?? '—'}</span>
+            </div>
+          </td>
+          <td class="mono"><b style="color:${(r.adr_pct || 0) >= 6 ? 'var(--lime)' : 'var(--teal)'}">${r.adr_pct ?? '—'}%</b></td>
+          <td class="mono"><b style="color:${(r.rs_score || 0) >= 80 ? 'var(--lime)' : '#fff'}">${r.rs_score ?? '—'}</b></td>
+          <td class="mono" style="font-size:12px;">+${r.perf_3m ?? '—'}% | +${r.perf_6m ?? '—'}%</td>
+          <td class="mono">${cs}${r.avwap ?? '—'} (${r.dist_avwap_pct >= 0 ? '+' : ''}${r.dist_avwap_pct ?? '—'}%)</td>
+          <td class="mono" style="font-size:12px;">${btTxt}</td>
+          <td><a class="tv-link" href="${tvUrl}" target="_blank" rel="noopener">📈 TV Chart ↗</a></td>
+        </tr>
+      `;
+    }).join("");
+
+    cards.innerHTML = rows.map(r => {
+      const rowCls = r.category === "BUY_APLUS" ? "row-aplus" : (["BUY_SETUP_A","BUY_SETUP_B"].includes(r.category) ? "row-buy" : "");
+      const stopDot = r.stop_adr == null ? "" : (r.stop_adr <= 0.65 ? "🟢" : (r.stop_adr <= 1.0 ? "🟡" : "🔴"));
+      const tvUrl = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(r.tv_symbol)}&interval=${tvIntervalParam(r.tf_raw)}`;
+      const cs = r.ccy_sym || "";
+      return `
+        <div class="m-card ${rowCls}">
+          <div>
+            <div class="m-sym">
+              <span>${r.country_flag}</span>
+              <span>${r.symbol}</span>
+              <span class="pill pill-gray mono">${r.timeframe}</span>
+              <span class="pill pill-teal mono">ADR ${r.adr_pct ?? '—'}%</span>
+              <span class="pill pill-gray mono">RS ${r.rs_score ?? '—'}</span>
+            </div>
+            <div style="font-size:12px; color:#cbd5e1; font-weight:600; margin-top:2px;">${r.company_name}</div>
+            <div style="font-size:11px; color:var(--muted);">${r.exchange} (${r.currency}) • $${r.dol_vol_m ?? '—'}M USD/Tag</div>
+          </div>
+          <div>${badgeHtml(r)}</div>
+          <div class="m-grid mono">
+            <div class="m-kv">
+              <span>Kurs (${r.currency})</span>
+              <b>${cs}${r.price ?? '—'}</b>
+            </div>
+            <div class="m-kv">
+              <span>LoD-Stop (% | ADR)</span>
+              <b>${cs}${r.stop_lod ?? '—'} ${stopDot}</b>
+              <div style="font-size:11px; color:var(--muted);">${r.stop_pct ?? '—'}% (${r.stop_adr ?? '—'}x ADR)</div>
+            </div>
+            <div class="m-kv">
+              <span>Stückzahl (USD-bereinigt)</span>
+              <b>${r.shares} Stk. (~$${(r.pos_value_usd || 0).toLocaleString()})</b>
+              <div style="font-size:11px; color:var(--muted);">${r.pos_pct_account ?? '—'}% vom Konto</div>
+            </div>
+            <div class="m-kv">
+              <span>Ziele (3R / 5R)</span>
+              <b style="color:var(--lime);">${cs}${r.target_3r ?? '—'} / ${cs}${r.target_5r ?? '—'}</b>
+            </div>
+          </div>
+          <a class="tv-link" style="justify-content:center; padding:10px; font-size:13px;" href="${tvUrl}" target="_blank" rel="noopener">📈 In TradingView öffnen (${r.tv_symbol}) ↗</a>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function exportTradingViewWatchlist() {
+    const rows = getFilteredRows();
+    if (!rows.length) return alert("Keine Aktien zum Exportieren.");
+    const syms = [...new Set(rows.map(r => r.tv_symbol))];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([syms.join(",\n")], { type: "text/plain;charset=utf-8" }));
+    a.download = `Luk_v71_WORLD_Watchlist_${new Date().toISOString().slice(0,10)}.txt`;
+    a.click();
+  }
+
+  ["accountSize", "riskPct", "minAdrPct", "minDolVolM", "maxStopAdr", "maxStopPct", "minRs"].forEach(id => {
+    document.getElementById(id).addEventListener("change", () => {
+      if (allResults.length) refreshCountsAndRender();
+    });
+  });
+
+  (async function init() {
+    try {
+      const lp = JSON.parse(localStorage.getItem("luk_world_prefs") || "{}");
+      if (lp.account_size) document.getElementById("accountSize").value = lp.account_size;
+      if (lp.risk_pct) document.getElementById("riskPct").value = lp.risk_pct;
+      if (lp.min_adr_pct) document.getElementById("minAdrPct").value = lp.min_adr_pct;
+      if (lp.min_dol_vol_m) document.getElementById("minDolVolM").value = lp.min_dol_vol_m;
+      if (lp.max_stop_adr) document.getElementById("maxStopAdr").value = lp.max_stop_adr;
+      if (lp.max_stop_pct) document.getElementById("maxStopPct").value = lp.max_stop_pct;
+      if (IS_CLOUD_PAGES) document.getElementById("btnScanNow").textContent = "🔄 NEUESTEN WELT-SCAN LADEN";
+    } catch (e) {}
+    runScan();
+  })();
+</script>
+</body>
+</html>
